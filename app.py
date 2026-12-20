@@ -9,9 +9,17 @@ st.set_page_config(
     layout="wide"
 )
 
-# Custom CSS for a sleek, modern UI
+# Custom CSS for a sleek, modern UI + Soft Gradient Background
 st.markdown("""
 <style>
+    /* Soft Modern Gradient Background */
+    .stApp {
+        background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 50%, #F5F3FF 100%);
+    }
+    [data-testid="stSidebar"] {
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
+    }
     /* Gradient Main Title */
     .main-title {
         font-size: 2.5rem;
@@ -26,9 +34,9 @@ st.markdown("""
         color: #4B5563;
         margin-bottom: 1.4rem;
     }
-    /* Overview Card */
+    /* Overview & Feature Cards */
     .summary-card {
-        background: linear-gradient(135deg, #F0F4FF 0%, #EEF2FF 100%);
+        background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
         padding: 1.3rem 1.5rem;
         border-radius: 14px;
         border-left: 5px solid #4F46E5;
@@ -41,7 +49,7 @@ st.markdown("""
     .timestamp-row {
         display: flex;
         align-items: center;
-        background-color: #F8FAFC;
+        background-color: #FFFFFF;
         border: 1px solid #E2E8F0;
         padding: 8px 12px;
         border-radius: 10px;
@@ -73,7 +81,7 @@ st.markdown("""
     }
     /* Note bullets spacing */
     .note-card {
-        background-color: #F9FAFB;
+        background-color: #FFFFFF;
         border: 1px solid #E5E7EB;
         border-radius: 10px;
         padding: 10px 14px;
@@ -126,7 +134,7 @@ def build_downloadable_notes(data: dict, video_url: str, language: str) -> str:
         lines.append(f"   **A:** {a}")
         lines.append("")
 
-    lines.extend(["## Practice Quiz (MCQs)"])
+    lines.extend(["", "## Practice Quiz (MCQs)"])
     for idx, mcq in enumerate(data.get("mcqs", []), start=1):
         lines.append(f"**Q{idx}. {mcq['question']}**")
         for opt in mcq.get("options", []):
@@ -196,6 +204,35 @@ if preview_vid_id and not st.session_state.study_data:
             f"https://img.youtube.com/vi/{preview_vid_id}/hqdefault.jpg",
             caption="Video detected — ready to generate study material!",
             use_container_width=True
+        )
+
+# Empty state feature cards (shown before generating)
+if not st.session_state.study_data and not preview_vid_id:
+    st.markdown("<br>", unsafe_allow_html=True)
+    f1, f2, f3 = st.columns(3)
+    with f1:
+        st.markdown(
+            '<div class="summary-card" style="text-align:center;">'
+            '<h3>📝 Smart Summaries</h3>'
+            '<p style="color:#4B5563;font-size:0.95rem;">Long lectures ni seconds lo crisp notes & timestamps ga marustundi.</p>'
+            '</div>',
+            unsafe_allow_html=True
+        )
+    with f2:
+        st.markdown(
+            '<div class="summary-card" style="text-align:center;">'
+            '<h3>🗂️ Interactive Flashcards</h3>'
+            '<p style="color:#4B5563;font-size:0.95rem;">Active recall kosam click-to-reveal Q&A cards ready chestundi.</p>'
+            '</div>',
+            unsafe_allow_html=True
+        )
+    with f3:
+        st.markdown(
+            '<div class="summary-card" style="text-align:center;">'
+            '<h3>✅ Practice Quiz</h3>'
+            '<p style="color:#4B5563;font-size:0.95rem;">Instant explanations & score tracking tho self-check MCQs isthundi.</p>'
+            '</div>',
+            unsafe_allow_html=True
         )
 
 # Generate Logic
