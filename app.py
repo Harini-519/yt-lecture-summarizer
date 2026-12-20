@@ -115,17 +115,28 @@ col_input, col_btn = st.columns([4, 1], vertical_alignment="bottom")
 with col_input:
     video_url = st.text_input(
         "YouTube Video URL:",
-        placeholder="https://www.youtube.com/watch?v=..."
-    )
+        placeholder="https://www.youtube.com/watch?v=...")
+    manual_transcript = st.text_area(
+    "Or paste transcript manually (useful if YouTube blocks cloud requests):",
+    height=150,
+    placeholder="Paste YouTube video transcript here..."
+)
+    
 with col_btn:
     generate_clicked = st.button("✨ Generate", type="primary", use_container_width=True)
 
 if generate_clicked:
-    if not video_url.strip():
-        st.warning("Please paste a valid YouTube URL.")
+    if not video_url.strip() and not manual_transcript.strip():
+        st.warning("Please paste a valid YouTube URL or paste the transcript manually.")
     else:
-        with st.spinner("1/2: Fetching transcript from YouTube..."):
-            result = fetch_transcript(video_url)
+        if manual_transcript.strip():
+            result = {
+                "success": True,
+                "transcript": manual_transcript.strip()
+            }
+        else:
+            with st.spinner("1/2: Fetching transcript from YouTube..."):
+                result = fetch_transcript(video_url)
 
         if not result["success"]:
             st.error(result["error"])
