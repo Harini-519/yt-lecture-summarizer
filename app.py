@@ -34,7 +34,7 @@ st.markdown("""
         color: #4B5563;
         margin-bottom: 1.4rem;
     }
-    /* Overview & Feature Cards */
+    /* Overview Card */
     .summary-card {
         background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
         padding: 1.3rem 1.5rem;
@@ -44,6 +44,37 @@ st.markdown("""
         margin-bottom: 1.2rem;
         color: #1F2937;
         line-height: 1.6;
+    }
+    /* Equal-Height Feature Cards with Hover Effect */
+    .feature-card {
+        background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
+        padding: 1.5rem 1.3rem;
+        border-radius: 14px;
+        border-left: 5px solid #4F46E5;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+        text-align: center;
+        min-height: 175px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 22px rgba(79, 70, 229, 0.16);
+    }
+    .feature-card h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #1E3A8A;
+        margin-bottom: 0.45rem;
+    }
+    .feature-card p {
+        color: #4B5563;
+        font-size: 0.93rem;
+        margin: 0;
+        line-height: 1.45;
     }
     /* Timestamp Pills */
     .timestamp-row {
@@ -68,16 +99,20 @@ st.markdown("""
         font-size: 0.85rem;
         white-space: nowrap;
     }
-    /* Primary Generate Button */
+    /* Matching Indigo-Purple Primary Button */
     div.stButton > button[kind="primary"] {
-        border-radius: 10px;
-        font-weight: 600;
-        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
-        transition: all 0.2s ease-in-out;
+        background: linear-gradient(90deg, #4F46E5, #7C3AED) !important;
+        border: none !important;
+        color: #FFFFFF !important;
+        border-radius: 10px !important;
+        font-weight: 600 !important;
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25) !important;
+        transition: all 0.2s ease-in-out !important;
     }
     div.stButton > button[kind="primary"]:hover {
         transform: translateY(-1px);
-        box-shadow: 0 6px 14px rgba(79, 70, 229, 0.35);
+        box-shadow: 0 6px 16px rgba(124, 58, 237, 0.35) !important;
+        opacity: 0.95;
     }
     /* Note bullets spacing */
     .note-card {
@@ -93,7 +128,7 @@ st.markdown("""
 
 
 def extract_video_id(url: str) -> str | None:
-    """YouTube URL nundi 11-char video ID extract chestundi thumbnail kosam."""
+    """Extracts the 11-character YouTube video ID for thumbnail preview."""
     if not url:
         return None
     patterns = [
@@ -108,7 +143,7 @@ def extract_video_id(url: str) -> str | None:
 
 
 def build_downloadable_notes(data: dict, video_url: str, language: str) -> str:
-    """Generated study material ni clean downloadable Markdown/text notes ga marustundi."""
+    """Formats generated study material into downloadable Markdown notes."""
     lines = [
         "# AI YouTube Lecture Study Notes",
         f"**Video URL:** {video_url or 'Manual Transcript Input'}",
@@ -152,7 +187,7 @@ with st.sidebar:
     language = st.selectbox(
         "Output Language:",
         ["English", "Telugu", "Hindi", "Tamil", "Kannada", "Malayalam"],
-        help="Meeru select chesina language lo notes, flashcards & quiz generate avutayi."
+        help="Select the language for your generated notes, flashcards, and quiz."
     )
     st.divider()
     st.markdown("### 💡 How it works")
@@ -209,28 +244,28 @@ if preview_vid_id and not st.session_state.study_data:
 # Empty state feature cards (shown before generating)
 if not st.session_state.study_data and not preview_vid_id:
     st.markdown("<br>", unsafe_allow_html=True)
-    f1, f2, f3 = st.columns(3)
+    f1, f2, f3 = st.columns(3, gap="medium")
     with f1:
         st.markdown(
-            '<div class="summary-card" style="text-align:center;">'
+            '<div class="feature-card">'
             '<h3>📝 Smart Summaries</h3>'
-            '<p style="color:#4B5563;font-size:0.95rem;">Long lectures ni seconds lo crisp notes & timestamps ga marustundi.</p>'
+            '<p>Converts long lectures into concise notes and key timestamps within seconds.</p>'
             '</div>',
             unsafe_allow_html=True
         )
     with f2:
         st.markdown(
-            '<div class="summary-card" style="text-align:center;">'
+            '<div class="feature-card">'
             '<h3>🗂️ Interactive Flashcards</h3>'
-            '<p style="color:#4B5563;font-size:0.95rem;">Active recall kosam click-to-reveal Q&A cards ready chestundi.</p>'
+            '<p>Generates click-to-reveal Q&A cards designed for faster active recall.</p>'
             '</div>',
             unsafe_allow_html=True
         )
     with f3:
         st.markdown(
-            '<div class="summary-card" style="text-align:center;">'
+            '<div class="feature-card">'
             '<h3>✅ Practice Quiz</h3>'
-            '<p style="color:#4B5563;font-size:0.95rem;">Instant explanations & score tracking tho self-check MCQs isthundi.</p>'
+            '<p>Creates self-check MCQs with instant explanations and automatic score tracking.</p>'
             '</div>',
             unsafe_allow_html=True
         )
