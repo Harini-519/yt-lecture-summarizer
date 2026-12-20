@@ -12,10 +12,16 @@ st.set_page_config(
 # Custom CSS for a sleek, modern UI + Soft Gradient Background
 st.markdown("""
 <style>
-    /* Soft Modern Gradient Background */
-    .stApp {
-        background: linear-gradient(135deg, #F8FAFC 0%, #EEF2FF 50%, #F5F3FF 100%);
+    /* Soft Pastel Glow (Mesh Gradient) Background */
+        .stApp {
+        background-color: #F8FAFC;
+        background-image:
+        radial-gradient(at 0% 0%, rgba(199, 210, 254, 0.55) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(233, 213, 255, 0.55) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(224, 242, 254, 0.55) 0px, transparent 50%);
+        background-attachment: fixed;
     }
+    
     [data-testid="stSidebar"] {
         background-color: #FFFFFF;
         border-right: 1px solid #E2E8F0;
