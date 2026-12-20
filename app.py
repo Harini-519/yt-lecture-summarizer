@@ -1,3 +1,4 @@
+import re
 import streamlit as st
 from src.transcript import fetch_transcript
 from src.llm_generator import generate_study_material
@@ -8,47 +9,101 @@ st.set_page_config(
     layout="wide"
 )
 
-# Custom CSS for a cleaner, modern UI
+# Custom CSS for a sleek, modern UI
 st.markdown("""
 <style>
+    /* Gradient Main Title */
     .main-title {
-        font-size: 2.3rem;
-        font-weight: 700;
-        color: #1E3A8A;
-        margin-bottom: 0.2rem;
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(90deg, #1E3A8A, #4F46E5, #7C3AED);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.25rem;
     }
     .sub-title {
         font-size: 1.05rem;
         color: #4B5563;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.4rem;
     }
+    /* Overview Card */
     .summary-card {
-        background-color: #F0F4FF;
-        padding: 1.2rem;
-        border-radius: 12px;
-        border-left: 5px solid #2563EB;
-        margin-bottom: 1rem;
+        background: linear-gradient(135deg, #F0F4FF 0%, #EEF2FF 100%);
+        padding: 1.3rem 1.5rem;
+        border-radius: 14px;
+        border-left: 5px solid #4F46E5;
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+        margin-bottom: 1.2rem;
         color: #1F2937;
+        line-height: 1.6;
+    }
+    /* Timestamp Pills */
+    .timestamp-row {
+        display: flex;
+        align-items: center;
+        background-color: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        padding: 8px 12px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        color: #1E293B;
     }
     .timestamp-badge {
         display: inline-block;
         background-color: #DBEAFE;
         color: #1E40AF;
-        padding: 2px 8px;
+        padding: 3px 9px;
         border-radius: 6px;
-        font-weight: 600;
+        font-weight: 700;
         font-family: monospace;
-        margin-right: 6px;
+        margin-right: 10px;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+    /* Primary Generate Button */
+    div.stButton > button[kind="primary"] {
+        border-radius: 10px;
+        font-weight: 600;
+        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+        transition: all 0.2s ease-in-out;
+    }
+    div.stButton > button[kind="primary"]:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(79, 70, 229, 0.35);
+    }
+    /* Note bullets spacing */
+    .note-card {
+        background-color: #F9FAFB;
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        color: #111827;
     }
 </style>
 """, unsafe_allow_html=True)
+
+
+def extract_video_id(url: str) -> str | None:
+    """YouTube URL nundi 11-char video ID extract chestundi thumbnail kosam."""
+    if not url:
+        return None
+    patterns = [
+        r"(?:v=|\/)([0-9A-Za-z_-]{11}).*",
+        r"youtu\.be\/([0-9A-Za-z_-]{11})",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, url)
+        if match:
+            return match.group(1)
+    return None
 
 
 def build_downloadable_notes(data: dict, video_url: str, language: str) -> str:
     """Generated study material ni clean downloadable Markdown/text notes ga marustundi."""
     lines = [
         "# AI YouTube Lecture Study Notes",
-        f"**Video URL:** {video_url}",
+        f"**Video URL:** {video_url or 'Manual Transcript Input'}",
         f"**Language:** {language}",
         "",
         "## Overview",
@@ -98,6 +153,8 @@ with st.sidebar:
         "2. Pick your preferred language.\n"
         "3. Get instant notes, flashcards, quiz & downloadable notes!"
     )
+    st.divider()
+    st.caption("☁️ **Tip for Cloud Users:** If YouTube blocks automatic fetching, open the manual transcript box below the URL bar and paste the video transcript.")
 
 # Main Header
 st.markdown('<div class="main-title">🎓 AI YouTube Lecture Summarizer</div>', unsafe_allow_html=True)
@@ -111,20 +168,37 @@ if "video_url" not in st.session_state:
 if "selected_lang" not in st.session_state:
     st.session_state.selected_lang = "English"
 
+# Input Bar
 col_input, col_btn = st.columns([4, 1], vertical_alignment="bottom")
 with col_input:
     video_url = st.text_input(
         "YouTube Video URL:",
-        placeholder="https://www.youtube.com/watch?v=...")
-    manual_transcript = st.text_area(
-    "Or paste transcript manually (useful if YouTube blocks cloud requests):",
-    height=150,
-    placeholder="Paste YouTube video transcript here..."
-)
-    
+        placeholder="https://www.youtube.com/watch?v=..."
+    )
 with col_btn:
     generate_clicked = st.button("✨ Generate", type="primary", use_container_width=True)
 
+# Collapsible Manual Transcript Fallback (keeps UI clean!)
+with st.expander("📋 Or paste transcript manually (for Cloud / blocked videos)"):
+    manual_transcript = st.text_area(
+        "Paste YouTube video transcript here:",
+        height=150,
+        placeholder="On YouTube: click '...more' in the video description → 'Show transcript' → copy & paste here...",
+        label_visibility="collapsed"
+    )
+
+# Live Thumbnail Preview (before generating)
+preview_vid_id = extract_video_id(video_url)
+if preview_vid_id and not st.session_state.study_data:
+    _, thumb_col, _ = st.columns([1, 2, 1])
+    with thumb_col:
+        st.image(
+            f"https://img.youtube.com/vi/{preview_vid_id}/hqdefault.jpg",
+            caption="Video detected — ready to generate study material!",
+            use_container_width=True
+        )
+
+# Generate Logic
 if generate_clicked:
     if not video_url.strip() and not manual_transcript.strip():
         st.warning("Please paste a valid YouTube URL or paste the transcript manually.")
@@ -145,7 +219,7 @@ if generate_clicked:
                 try:
                     data = generate_study_material(result["transcript"], language=language)
                     st.session_state.study_data = data
-                    st.session_state.video_url = video_url
+                    st.session_state.video_url = video_url.strip()
                     st.session_state.selected_lang = language
                     st.success(f"Study material ready in {language}!")
                 except Exception as e:
@@ -173,15 +247,18 @@ if st.session_state.study_data:
 
     col1, col2 = st.columns([1, 1.3], gap="large")
     with col1:
-        st.video(st.session_state.video_url)
+        if st.session_state.video_url:
+            st.video(st.session_state.video_url)
+        else:
+            st.info("Generated from manual transcript input.")
     with col2:
-        st.subheader("Overview")
+        st.subheader("📌 Overview")
         st.markdown(f'<div class="summary-card">{data.get("summary", "")}</div>', unsafe_allow_html=True)
 
-        st.subheader("Key Timestamps")
+        st.subheader("⏱️ Key Timestamps")
         for item in data.get("timestamps", []):
             st.markdown(
-                f'<div style="margin-bottom:6px;"><span class="timestamp-badge">{item["time"]}</span> {item["topic"]}</div>',
+                f'<div class="timestamp-row"><span class="timestamp-badge">{item["time"]}</span> {item["topic"]}</div>',
                 unsafe_allow_html=True
             )
 
@@ -192,13 +269,15 @@ if st.session_state.study_data:
     with tab1:
         st.subheader("Key Takeaways")
         for point in data.get("key_points", []):
-            st.markdown(f"- {point}")
+            st.markdown(f'<div class="note-card">• {point}</div>', unsafe_allow_html=True)
 
     with tab2:
         st.subheader("Interactive Flashcards")
         for idx, card in enumerate(data.get("flashcards", []), start=1):
-            with st.expander(f"Card {idx}: {card['question']}"):
-                st.info(card["answer"])
+            q = card.get("question") or card.get("front") or "N/A"
+            a = card.get("answer") or card.get("back") or "N/A"
+            with st.expander(f"Card {idx}: {q}"):
+                st.info(a)
 
     with tab3:
         st.subheader("Self-Check Quiz")
