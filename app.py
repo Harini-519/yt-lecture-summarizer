@@ -23,8 +23,15 @@ st.markdown("""
     }
     
     [data-testid="stSidebar"] {
-        background-color: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
+        background: linear-gradient(180deg, #EEF2FF 0%, #F5F3FF 55%, #FFFFFF 100%);
+        border-right: 1px solid #C7D2FE;
+        box-shadow: 2px 0 12px rgba(79, 70, 229, 0.08);
+    }
+    [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {
+        color: #3730A3 !important;
+    }
+    [data-testid="stSidebar"] p, [data-testid="stSidebar"] li {
+        color: #334155 !important;
     }
     /* Gradient Main Title */
     .main-title {
